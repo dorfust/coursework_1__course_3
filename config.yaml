@@ -1,0 +1,95 @@
+seed: 42
+
+paths:
+  results_dir: results
+  figures_dir: results/figures
+  tables_dir: results/tables
+  checkpoints_dir: results/checkpoints
+
+constellation:
+  altitude_km: 1050.0
+  inclination_deg: 53.0
+  eccentricity: 0.0
+  communication_range_km: 3500.0
+  transmission_rate_bps: 100000.0
+  packet_size_bits: 8192
+  inter_plane_links_per_sat: 2
+  walker_phasing: 1
+
+snapshots:
+  train_times_s: [0, 600, 1200]
+  test_times_s: [1800, 2400, 3000]
+
+experiment:
+  network_scales:
+    - satellites: 132
+      planes: 12
+    - satellites: 198
+      planes: 18
+    - satellites: 264
+      planes: 24
+    - satellites: 330
+      planes: 30
+    - satellites: 396
+      planes: 36
+  train_scales_satellites: [132, 198, 264]
+  interruption_probabilities: [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06]
+  train_interruption_probabilities: [0.0, 0.02, 0.04, 0.06]
+  scale_interruption_probability: 0.04
+  interruption_trials: 5
+  max_hops_factor: 2.0
+
+training:
+  epochs: 60
+  batch_size: 8
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  l2_lambda: 0.0001
+  hidden_dim: 64
+  gcn_layers: 2
+  dropout: 0.15
+  destinations_per_snapshot: 16
+  unreachable_distance: 64.0
+  normalize_targets: true
+  gradient_clip_norm: 2.0
+  device: auto
+
+evaluation:
+  pairs_per_snapshot: 100
+  random_pairs: true
+  include_tsr_in_cost_plot: true
+  drop_timeout_hops_factor: 2.0
+
+plots:
+  # Fig. 3(a) can use effective delay to show interruption degradation together
+  # with drops; Fig. 4 should use successful-packet delay to match the paper's
+  # "End-to-end Transmission delay" wording more closely.
+  interruption_delay_metric: avg_effective_delay_s
+  scale_delay_metric: avg_delay_s
+  cost_metric: avg_cost_proxy_units
+  save_diagnostic_figures: false
+
+cost_proxy:
+  # This is an implementation-independent routing-search proxy for Fig. 5.
+  # Raw Python wall-clock is still saved separately because PyTorch/NetworkX
+  # overheads are not the same metric as the paper's computational cost.
+  gnn_forward_weight: 1.0
+  hop_decision_weight: 0.01
+  cgr_contact_plan_multiplier: 1.0
+
+debug:
+  network_scales:
+    - satellites: 132
+      planes: 12
+    - satellites: 198
+      planes: 18
+  train_scales_satellites: [132]
+  train_times_s: [0, 600]
+  test_times_s: [1200]
+  interruption_probabilities: [0.0, 0.03, 0.06]
+  train_interruption_probabilities: [0.0, 0.04]
+  interruption_trials: 3
+  epochs: 40
+  destinations_per_snapshot: 16
+  pairs_per_snapshot: 24
+  hidden_dim: 48
