@@ -67,7 +67,7 @@ plots:
   interruption_delay_metric: avg_effective_delay_s
   scale_delay_metric: avg_delay_s
   cost_metric: avg_cost_proxy_units
-  save_diagnostic_figures: false
+  save_diagnostic_figures: true
 
 cost_proxy:
   # This is an implementation-independent routing-search proxy for Fig. 5.
